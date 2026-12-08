@@ -1,0 +1,28 @@
+{
+  "plugin": "VisitTheScaledCitadel.esm",
+  "version": "0.7.0",
+  "scripts": {
+    "source": "Scripts/Source",
+    "namespaces": [
+      "VSC"
+    ]
+  },
+  "builder": {
+    "project": "Builder",
+    "args": [
+      "{data}",
+      "{dist}",
+      "{version}",
+      ".build/copy-report.txt",
+      "--release"
+    ]
+  },
+  "zip": {
+    "folder": ".",
+    "name": "{name}-{version}.zip",
+    "files": {
+      "README.md": "README-{name}.md",
+      "LICENSE": "LICENSE-{name}.txt"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Lock transitive dependency versions so restores are reproducible. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Exact pins: Visit the Scaled Citadel 0.7.0 was built with Mutagen 0.54.4 and BuildKit 0.7.0 (nuget.org). -->
+    <PackageReference Include="Mutagen.Bethesda.Starfield" Version="[0.54.4]" />
+    <!-- Shared setup, write settings (ONAM Iterate, one thread), ID lock, gap check and Gameplay Options: https://github.com/taosecurity/BuildKit -->
+    <PackageReference Include="Taosecurity.Starfield.BuildKit" Version="[0.7.0]" />
+  </ItemGroup>
+
+</Project>
