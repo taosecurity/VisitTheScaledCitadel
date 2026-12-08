@@ -2615,13 +2615,14 @@ R($"Check: no CredStiks; no Loot_Storage_MedKit pack-ins; all {containersLocked}
 
 // ---- moved references (0.6.0) -----------------------------------------------------------------------------------
 // A save keeps the position of every persistent reference of ours it has seen, even if the player never went in
-// (proven with a test save: our lift references kept their spots from an older build), so an update that moves one under the same FormID leaves old saves with the old
-// spot. refs.lock.json (committed) holds the cell, position and rotation of every persistent reference in our cells
-// (our own and the persistent copies). Every build lists the ones that moved more than 0.05 m, turned more than 0.5
-// degrees or changed cell since the lock. A release build (builder argument --release, added to sfmod.json's builder
-// args only for the release) stops on any move when the lock is a release baseline, and then writes itself as the new
-// release baseline; a test build rewrites the lock only while it isn't a release baseline. A moved reference in a
-// release needs a new FormID: drop its ids.lock.json entry and give it a new EditorID.
+// (proven with a test save: our lift references kept their spots from an older build), so an update that moves one
+// under the same FormID leaves old saves with the old spot. refs.lock.json (committed) holds the cell, position and
+// rotation of every persistent reference in our cells (our own and the persistent copies). Every build lists the ones
+// that moved more than 0.05 m, turned more than 0.5 degrees or changed cell since the lock. A release build (builder
+// argument --release, added to sfmod.json's builder args only for the release) stops on any move when the lock is a
+// release baseline, and otherwise writes refs.lock.json as the new release baseline; a test build rewrites the lock
+// only while it isn't a release baseline. A moved reference must go back to its released spot, or, for one of our own
+// records, get a new FormID (drop its ids.lock.json entry and give it a new EditorID).
 var refsLockPath = Path.Combine(projectDir, "refs.lock.json");
 var refsNow = new SortedDictionary<string, System.Text.Json.Nodes.JsonObject>(StringComparer.Ordinal);
 for (var li = 0; li < cells.Length; li++)
@@ -2667,7 +2668,7 @@ foreach (var mv in moved) R($"  MOVED {mv}");
 if (release && oldIsRelease && moved.Count > 0)
 {
     File.WriteAllLines(reportPath, report);
-    throw new Exception($"{moved.Count} persistent references moved since release {refsOld!["baseline"]} (first: {moved[0]}): saves keep the old spot. Give each a new FormID (drop its ids.lock.json entry, new EditorID), then build again.");
+    throw new Exception($"{moved.Count} persistent references moved since release {refsOld!["baseline"]} (first: {moved[0]}): saves keep the old spot. Put each back where it was released, or give one of the mod's own records a new FormID (drop its ids.lock.json entry, new EditorID), then build again.");
 }
 if (release || !oldIsRelease)
 {
