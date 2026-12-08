@@ -1,5 +1,5 @@
 // Builds VisitTheScaledCitadel.esm with Mutagen (no Creation Kit), on BuildKit (nuget.org).
-//   dotnet run -c Release -- <Starfield Data folder> <output folder> <version> <copy report file>
+//   dotnet run -c Release -- <Starfield Data folder> <output folder> <version> <copy report file> [--release]
 //
 // What it makes (no vanilla record is edited; masters Starfield.esm and ShatteredSpace.esm):
 //   0x800 QUST BejVSC_Quest            start-game controller, VSC:ControllerScript; alias 0 Player (VSC:PlayerAliasScript)
@@ -59,7 +59,7 @@ using Activator = Mutagen.Bethesda.Starfield.Activator;
 
 if (args.Length < 4)
 {
-    Console.Error.WriteLine("usage: ScaledCitadel.Builder <Starfield Data folder> <output folder> <version> <copy report file>");
+    Console.Error.WriteLine("usage: ScaledCitadel.Builder <Starfield Data folder> <output folder> <version> <copy report file> [--release]");
     return 2;
 }
 var (dataDir, outDir, version, reportPath) = (args[0], args[1], args[2], args[3]);
@@ -448,7 +448,7 @@ bool IsVortexWall(IPlacedObjectGetter o) => Ed(o.Base.FormKey) is var e
 var drops = new Dictionary<string, int>[levels.Length];
 var kept = new List<IPlacedObjectGetter>[levels.Length];
 var liftPlugsDropped = new List<FormKey>();   // 0.0.25: wall plugs left out of Citadel Lift elevator doorways
-// 0.0.17 (user, 2026-12-07: "Could we add a door to the unreachable areas?"; plan PLAN-0.0.17-pod-hall.md): the Reactor
+// 0.0.17 (user, 2026-12-07: "Could we add a door to the unreachable areas?"): the Reactor
 // Level's Vortex pod hall (three catwalk tiers behind the pod room's glass) gets an opening: the lower glass pane at
 // (108.8, -21.0, -1.0), where the middle catwalk runs up to the glass 1 m below the pod room floor, is left out.
 IPlacedObjectGetter? hallPane = null;
@@ -1627,7 +1627,7 @@ slate.VirtualMachineAdapter = new VirtualMachineAdapter { Version = 6, ObjectFor
 // BejVSC_Msg_Reached*). Each has a marker of ours on walkable floor at its place. The controller points each one's Way
 // alias at its marker on the place's level and at that level's Citadel Lift on every other level (BejVSC_LevelLifts:
 // the lift on the Main Level too, not the exit door; the Vortex teleport device on the Reactor Level). Spots come from
-// the game's own signs, terminals and Anasko's scene markers in the source cells (NOTES, "Plan: place activities").
+// the game's own signs, terminals and Anasko's scene markers in the source cells.
 // Floor = the spot's height is a floor (a terminal or scene marker); otherwise it is a wall sign, with the floor below.
 var levelLiftsProp = new ScriptObjectListProperty { Name = "BejVSC_LevelLifts" };
 // The nearest walkable spot with room around it, within 6 m across of the given spot.
@@ -2615,7 +2615,7 @@ R($"Check: no CredStiks; no Loot_Storage_MedKit pack-ins; all {containersLocked}
 
 // ---- moved references (0.6.0) -----------------------------------------------------------------------------------
 // A save keeps the position of every persistent reference of ours it has seen, even if the player never went in
-// (NOTES, "The save held the marker"), so an update that moves one under the same FormID leaves old saves with the old
+// (proven with a test save: our lift references kept their spots from an older build), so an update that moves one under the same FormID leaves old saves with the old
 // spot. refs.lock.json (committed) holds the cell, position and rotation of every persistent reference in our cells
 // (our own and the persistent copies). Every build lists the ones that moved more than 0.05 m, turned more than 0.5
 // degrees or changed cell since the lock. A release build (builder argument --release, added to sfmod.json's builder
