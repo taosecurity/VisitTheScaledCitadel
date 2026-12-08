@@ -13,8 +13,7 @@
       "{data}",
       "{dist}",
       "{version}",
-      ".build/copy-report.txt",
-      "--release"
+      ".build/copy-report.txt"
     ]
   },
   "zip": {

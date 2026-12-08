@@ -5,7 +5,7 @@
 # "VisitTheScaledCitadel - Main.ba2", writes VisitTheScaledCitadel-<version>.zip and runs sf-mod-check's release
 # check on it when sf-mod-check is found.
 #
-# Needs the Starfield Creation Kit (Steam), Shattered Space, the .NET 8 SDK and sf-mod-build. Don't commit or share
+# Needs the Starfield Creation Kit (Steam), Shattered Space, the .NET 9 SDK and sf-mod-build. Don't commit or share
 # anything sf-mod-build unpacks from the Creation Kit's ContentResources.zip: those are Bethesda's scripts.
 #
 # Usage (Git Bash):  ./build.sh [<version>]     The version lives in sfmod.json; an argument must match it.
