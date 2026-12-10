@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.1] - 2026-12-10
+
+### Fixed
+
+- The hole in the floor in the rooms beyond the Crusader's Hall on the Main Level is closed, and so is a matching gap in a Palace Level maintenance room. The game leaves these holes open for a quest scene and fills them later. The builder meant to keep the game's fill pieces, but its layer filter removed them again, so 0.7.0 had both holes. The builder now keeps them and stops if any of the 14 pieces is missing from the copy. Reported with a screenshot on Nexus Mods.
+
 ## [0.7.0] - 2026-12-08
 
 The first public release, on Nexus Mods (https://www.nexusmods.com/starfield/mods/19072). Earlier versions were test builds that were never posted.

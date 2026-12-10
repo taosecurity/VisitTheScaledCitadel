@@ -1,6 +1,6 @@
 # Visit the Scaled Citadel
 
-Version: 0.7.0
+Version: 0.7.1
 Category: Locations
 Also fits: Gameplay
 Why: Shattered Space only lets you see the Scaled Citadel while fighting through it, and it is gone afterwards.
