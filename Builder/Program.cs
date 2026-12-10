@@ -472,6 +472,7 @@ for (var n = 1; n <= 4; n++)
 var vortexSpots = Enumerable.Range(0, levels.Length).Select(_ => new List<(P3Float Pos, double Reach, double Top)>()).ToArray();
 var ascentMarker = srcRefs.Single(r => r.EditorID == "SFBGS001LC06_01_Ascent_EnableMarkerRef").FormKey;
 var ascentFill = new HashSet<FormKey>(); var ascentFilled = 0;
+const string ascentFillLayer = "SFBGS001LC06_Ascent_EnabledGeo";   // the layer all 14 fill pieces sit on (0.7.1)
 {
     static string Spot(IPlacedObjectGetter o) => $"{o.Base.FormKey}|{o.Position.X:0.0}|{o.Position.Y:0.0}|{o.Position.Z:0.0}";
     // What stands at the start and is kept: not on a dropped layer (the game's NavmeshGenOnly copies of these same
@@ -531,8 +532,9 @@ foreach (var r in srcCells[li].Persistent.Concat(srcCells[li].Temporary))
     if (IsElevatorPart(o)) { kl.Add(o); continue; }   // 0.0.9: the elevators work in the copy (checked below)
     // 0.7.1 (a Nexus user's screenshot, 2026-12-10: the Crusader's Hall hole was still open): the Ascent fill pieces sit
     // on layer SFBGS001LC06_Ascent_EnabledGeo, which the layer filter dropped right after 0.0.23 counted them as kept, so
-    // no release had them. A layer is only the editor's grouping; these are kept whatever their layer is called.
-    if (layer != "" && DropLayer(layer) && !ascentFill.Contains(o.FormKey)) { Drop($"layer {layer}"); continue; }
+    // no release had them. Only that layer is let through (0.7.1 review): a fill piece on any other dropped layer, such
+    // as a NavmeshGenOnly helper, stays out, and the fill check below then stops the build.
+    if (layer != "" && DropLayer(layer) && !(ascentFill.Contains(o.FormKey) && layer == ascentFillLayer)) { Drop($"layer {layer}"); continue; }
     if (baseType is "LeveledItem" or "IdleMarker") { Drop($"{baseType} (random loot / combat markers)"); continue; }
     // 0.0.5 (user, 2026-12-03): no CredStiks. They are harvested like plants and grow back, so a copy you can visit
     // forever would be a credit farm.
@@ -1894,13 +1896,18 @@ for (var li = 0; li < levels.Length; li++)
     }
 }
 R($"Navmesh: {navDoorsCut} door entries for doors left out of the copy removed.");
-R($"Ascent floor fill (0.0.23): {ascentFilled} of {ascentFill.Count} floor and ceiling pieces under the Ascent's marker kept where the game's start leaves a hole: " + string.Join(", ", ascentFill.Select(fk => srcById[fk] is IPlacedObjectGetter o ? $"{fk.ID:X6} {Ed(o.Base.FormKey)} on {levels[levelOf[fk]].Name.Replace("Scaled Citadel - ", "")} at ({o.Position.X:0.0}, {o.Position.Y:0.0}, {o.Position.Z:0.0})" : fk.ID.ToString("X6"))) + ".");
-if (ascentFilled == 0) throw new Exception("no Ascent floor pieces were kept: the Crusader's Hall hole beyond door 00270D stays open");
-// 0.7.1: the counter above said 14 of 14 while every piece was dropped later in the loop; check what reached the copy.
+// 0.7.1: 0.0.23 reported the pieces that passed the enable-parent step as kept ("14 of 14") while the layer filter
+// dropped every one later in the loop. The report and the check now count what reached the copied cells, and the set
+// itself must stay the 14 pieces of the two holes (8 in the Crusader's Hall rooms, 6 in the Palace maintenance room),
+// so a game update or a filter change that shrinks it stops the build too.
 var keptFill = keptAll.Count(o => ascentFill.Contains(o.FormKey));
+R($"Ascent floor fill (0.0.23, checked since 0.7.1): {keptFill} of {ascentFill.Count} floor and ceiling pieces under the Ascent's marker are in the copied cells (where the game's start leaves a hole; {ascentFilled} passed the enable-parent step): " + string.Join(", ", ascentFill.Select(fk => srcById[fk] is IPlacedObjectGetter o ? $"{fk.ID:X6} {Ed(o.Base.FormKey)} on {levels[levelOf[fk]].Name.Replace("Scaled Citadel - ", "")} at ({o.Position.X:0.0}, {o.Position.Y:0.0}, {o.Position.Z:0.0})" : fk.ID.ToString("X6"))) + ".");
+var fillPerLevel = ascentFill.GroupBy(fk => levelOf[fk]).ToDictionary(g => g.Key, g => g.Count());
+if (ascentFill.Count != 14 || fillPerLevel.GetValueOrDefault(0) != 8 || fillPerLevel.GetValueOrDefault(3) != 6)
+    throw new Exception($"expected 14 Ascent fill pieces (8 on the Main Level, 6 on the Palace Level), found {ascentFill.Count}: " +
+        string.Join(", ", fillPerLevel.Select(kv => $"{kv.Value} on {levels[kv.Key].Name}")));
 if (keptFill != ascentFill.Count)
     throw new Exception($"only {keptFill} of the {ascentFill.Count} Ascent floor and ceiling pieces reached the copy: the Crusader's Hall and Palace maintenance-room holes stay open");
-R($"Ascent floor fill check (0.7.1): all {keptFill} pieces are in the copied cells.");
 if (podLitKept.Any(n => n == 0) || podDarkKept.Any(n => n == 0)) throw new Exception($"Pod Room Lights: a part has no lit or no dark set (lit {string.Join("/", podLitKept)}, dark {string.Join("/", podDarkKept)})");
 R($"Pod Room Lights (0.0.18): lever {podLeverRef.EditorID} at ({podLeverRef.Position.X:0.0}, {podLeverRef.Position.Y:0.0}, {podLeverRef.Position.Z:0.0}); lit sets kept {string.Join(" / ", podLitKept)} ({podLitKept.Sum()}) and " +
   $"dark sets {string.Join(" / ", podDarkKept)} ({podDarkKept.Sum()}) for the pod room and the hall's near, middle and far parts, on BejVSC_PodLights01Ref-04Ref.");
